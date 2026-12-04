@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  FiArrowRight,
   FiArrowUpRight,
   FiTruck,
   FiRefreshCw,
@@ -10,6 +11,7 @@ import {
 import type { CatalogGroup } from "@/types/catalog";
 import { resolveHomeContent } from "@/utils/homepageContent";
 import { starterHomeContent } from "@/utils/homepageStarter";
+import { homeHeroImage } from "@/utils/homeHeroImages";
 import type { ResolvedHomeContent } from "@/types/homepageContent";
 import HomeCarousel from "./HomeCarousel";
 import HomeCollectionSlide from "./HomeCollectionSlide";
@@ -23,15 +25,21 @@ export default function HomeHero({ categories, content }: HomeHeroProps) {
   const settings =
     content ?? resolveHomeContent(starterHomeContent(), { categories, brands: [] });
 
+  const stripPeriod = (value: string) =>
+    value
+      .split("\n")
+      .map((line) => line.replace(/\.+$/, ""))
+      .join("\n");
+
   return (
     <>
-      <div className="home-intro flex items-center justify-between gap-4 py-4 text-xs font-semibold tracking-wider text-slate-500">
-        <span>EVERYDAY TECH. EXTRAORDINARY POSSIBILITIES.</span>
+      <div className="home-intro flex items-center justify-between gap-4 py-3.5 text-[11px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
+        <span>SGTech Store — Curated Everyday Tech</span>
         <Link
           href="/products"
-          className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
+          className="hidden sm:flex items-center gap-1.5 text-xs font-semibold normal-case tracking-normal text-teal-700 hover:text-teal-800 hover:underline"
         >
-          <span>Discover SGTech</span>
+          <span>Browse catalog</span>
           <FiArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
         </Link>
       </div>
@@ -56,40 +64,55 @@ export default function HomeHero({ categories, content }: HomeHeroProps) {
 
         {settings.heroTiles.length > 0 && (
           <div className="home-sideStack grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 min-w-0">
-            {settings.heroTiles.map((tile) => (
-              <Link
-                key={tile.id}
-                href={tile.href}
-                className={`home-sideCard group relative isolate flex items-center justify-between overflow-hidden rounded-2xl p-6 transition duration-200 hover:shadow-md ${
-                  tile.tone === "audio"
-                    ? "home-audioCard bg-slate-100/90 hover:bg-slate-200/80"
-                    : "home-laptopCard bg-stone-100 hover:bg-stone-200/80"
-                }`}
-              >
-                <div className="relative z-10 max-w-[55%]">
-                  <span className="home-eyebrow text-[10px] font-semibold tracking-wider uppercase text-slate-500">
-                    {tile.eyebrow}
-                  </span>
-                  <h2 className="mt-1.5 mb-3 text-lg font-bold tracking-tight text-slate-800 leading-snug whitespace-pre-line">
-                    {tile.title}
-                  </h2>
-                  <span className="home-textCta inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 group-hover:text-teal-800">
-                    {tile.cta}
-                    <FiArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                  </span>
-                </div>
+            {settings.heroTiles.map((tile) => {
+              const tileSrc = homeHeroImage(tile.image.src);
+              const isCutout =
+                tileSrc.startsWith("/home/") && tileSrc.endsWith(".png");
 
-                <div className="relative h-28 w-28 shrink-0 transition-transform duration-200 group-hover:scale-105">
-                  <Image
-                    src={tile.image.src}
-                    alt={tile.image.alt}
-                    fill
-                    sizes="(max-width: 600px) 40vw, 210px"
-                    className="object-contain mix-blend-multiply"
-                  />
-                </div>
-              </Link>
-            ))}
+              return (
+                <Link
+                  key={tile.id}
+                  href={tile.href}
+                  className="home-sideCard group relative isolate flex min-h-[212px] items-center justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-[#f4f7f7] p-6 sm:p-7 transition duration-200 hover:border-slate-300 hover:bg-[#edf3f3] hover:shadow-md"
+                >
+                  <div className="relative z-10 max-w-[56%]">
+                    <span className="home-eyebrow text-[11px] font-semibold tracking-[0.12em] uppercase text-slate-500">
+                      {stripPeriod(tile.eyebrow)}
+                    </span>
+                    <h2 className="mt-2 mb-4 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-tight whitespace-pre-line">
+                      {stripPeriod(tile.title)}
+                    </h2>
+                    <span className="home-textCta inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-teal-700 group-hover:text-teal-800">
+                      {tile.cta}
+                      <FiArrowRight
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      />
+                    </span>
+                  </div>
+
+                  <div
+                    className={`pointer-events-none absolute right-[-10px] ${
+                      tile.tone === "audio"
+                        ? "top-1/2 -translate-y-1/2 h-[88%] w-[48%]"
+                        : "bottom-2 h-[78%] w-[52%]"
+                    } transition-transform duration-300 ease-out group-hover:scale-105`}
+                  >
+                    <Image
+                      src={tileSrc}
+                      alt={tile.image.alt}
+                      fill
+                      sizes="(max-width: 600px) 45vw, 260px"
+                      className={
+                        isCutout
+                          ? "object-contain object-right drop-shadow-[0_12px_16px_rgba(15,23,42,0.12)]"
+                          : "object-contain object-right mix-blend-multiply"
+                      }
+                    />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>

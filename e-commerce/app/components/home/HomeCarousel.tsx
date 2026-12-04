@@ -100,7 +100,7 @@ export default function HomeCarousel({ slides }: HomeCarouselProps) {
   return (
     <div
       ref={region}
-      className="home-carousel group/carousel relative min-w-0 min-h-[440px] max-[800px]:min-h-[380px] max-[540px]:min-h-[580px] max-[350px]:min-h-[540px] overflow-hidden rounded-2xl bg-teal-50/50 touch-pan-y"
+      className="home-carousel group/carousel relative min-w-0 min-h-[440px] max-[800px]:min-h-[380px] max-[540px]:min-h-[560px] max-[350px]:min-h-[520px] overflow-hidden rounded-2xl border border-slate-200/80 bg-[#f4f7f7] touch-pan-y"
       role="region"
       aria-roledescription="carousel"
       aria-label="Featured collections"
