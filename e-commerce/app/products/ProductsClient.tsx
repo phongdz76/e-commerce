@@ -221,44 +221,83 @@ export default function ProductsClient({ data }: ProductsClientProps) {
 
       <section
         aria-label="Price and availability filters"
-        className="mb-6 space-y-4 rounded-lg border border-slate-200 bg-white p-4"
+        className="mb-6 space-y-3 rounded-lg border border-slate-200 bg-white p-4"
       >
-        <form onSubmit={applyPrices} className="flex flex-wrap items-end gap-3">
-          <label className="block w-40 max-w-full space-y-1 text-sm">
-            <span>Minimum price (₫)</span>
-            <input
-              aria-label="Minimum price"
-              inputMode="numeric"
-              value={minimum}
-              onChange={(event) => {
-                setMinimum(event.target.value);
-                setPriceError("");
-              }}
-              maxLength={10}
-              className="min-h-11 w-full rounded-md border border-slate-300 px-3"
-            />
-          </label>
-          <label className="block w-40 max-w-full space-y-1 text-sm">
-            <span>Maximum price (₫)</span>
-            <input
-              aria-label="Maximum price"
-              inputMode="numeric"
-              value={maximum}
-              onChange={(event) => {
-                setMaximum(event.target.value);
-                setPriceError("");
-              }}
-              maxLength={10}
-              className="min-h-11 w-full rounded-md border border-slate-300 px-3"
-            />
-          </label>
-          <button
-            disabled={isPending}
-            className="min-h-11 rounded-md bg-slate-700 px-4 text-sm font-semibold text-white disabled:opacity-60"
-          >
-            Apply price
-          </button>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <form onSubmit={applyPrices} className="flex flex-wrap items-end gap-3">
+            <label className="block w-40 max-w-full space-y-1 text-sm text-slate-700">
+              <span>Minimum price (₫)</span>
+              <input
+                aria-label="Minimum price"
+                inputMode="numeric"
+                value={minimum}
+                onChange={(event) => {
+                  setMinimum(event.target.value);
+                  setPriceError("");
+                }}
+                maxLength={10}
+                className="min-h-11 w-full rounded-md border border-slate-300 px-3"
+              />
+            </label>
+            <label className="block w-40 max-w-full space-y-1 text-sm text-slate-700">
+              <span>Maximum price (₫)</span>
+              <input
+                aria-label="Maximum price"
+                inputMode="numeric"
+                value={maximum}
+                onChange={(event) => {
+                  setMaximum(event.target.value);
+                  setPriceError("");
+                }}
+                maxLength={10}
+                className="min-h-11 w-full rounded-md border border-slate-300 px-3"
+              />
+            </label>
+            <button
+              disabled={isPending}
+              className="min-h-11 rounded-md bg-slate-700 px-4 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+            >
+              Apply price
+            </button>
+          </form>
+
+          {attributes.map((facet) => {
+            const selected = filters.attributes?.[facet.name] || "";
+            return (
+              <label
+                key={facet.name}
+                className="block w-44 max-w-full space-y-1 text-sm text-slate-700"
+              >
+                <span className="capitalize">{facet.name}</span>
+                <select
+                  aria-label={`Filter ${facet.name}`}
+                  value={selected}
+                  disabled={isPending}
+                  onChange={(event) => {
+                    const next = { ...filters.attributes };
+                    if (event.target.value)
+                      next[facet.name] = event.target.value;
+                    else delete next[facet.name];
+                    update({ attributes: next });
+                  }}
+                  className="min-h-11 w-full rounded-md border border-slate-300 bg-white px-3"
+                >
+                  <option value="">Any {facet.name}</option>
+                  {facet.values.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.value} ({option.count})
+                    </option>
+                  ))}
+                  {selected &&
+                    !facet.values.some(
+                      (option) => option.value === selected,
+                    ) && <option value={selected}>{selected} (0)</option>}
+                </select>
+              </label>
+            );
+          })}
+
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-700">
             <input
               type="checkbox"
               checked={filters.stock}
@@ -268,50 +307,11 @@ export default function ProductsClient({ data }: ProductsClientProps) {
             />
             In stock only
           </label>
-          {priceError && (
-            <p role="alert" className="w-full text-sm text-rose-700">
-              {priceError}
-            </p>
-          )}
-        </form>
-        {attributes.length > 0 && (
-          <div className="flex flex-wrap gap-3">
-            {attributes.map((facet) => {
-              const selected = filters.attributes?.[facet.name] || "";
-              return (
-                <label
-                  key={facet.name}
-                  className="block w-44 max-w-full space-y-1 text-sm"
-                >
-                  <span>{facet.name}</span>
-                  <select
-                    aria-label={`Filter ${facet.name}`}
-                    value={selected}
-                    disabled={isPending}
-                    onChange={(event) => {
-                      const next = { ...filters.attributes };
-                      if (event.target.value)
-                        next[facet.name] = event.target.value;
-                      else delete next[facet.name];
-                      update({ attributes: next });
-                    }}
-                    className="min-h-11 w-full rounded-md border border-slate-300 bg-white px-3"
-                  >
-                    <option value="">Any {facet.name}</option>
-                    {facet.values.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.value} ({option.count})
-                      </option>
-                    ))}
-                    {selected &&
-                      !facet.values.some(
-                        (option) => option.value === selected,
-                      ) && <option value={selected}>{selected} (0)</option>}
-                  </select>
-                </label>
-              );
-            })}
-          </div>
+        </div>
+        {priceError && (
+          <p role="alert" className="text-sm text-rose-700">
+            {priceError}
+          </p>
         )}
         {data.attributesLimited && (
           <p className="text-xs text-slate-500">
